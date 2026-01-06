@@ -1,0 +1,62 @@
+package com.hcc.entities;
+
+import com.hcc.enums.AuthorityEnum;
+
+import javax.persistence.*;
+
+@Entity
+@Table(name = "\"authority\"")
+public class Authority {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(value = EnumType.STRING)
+    @Column(nullable = false)
+    private AuthorityEnum authority;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    public Authority() {}
+
+    public Authority(Long id, AuthorityEnum authority, User user) {
+        this.id = id;
+        this.authority = authority;
+        this.user = user;
+    }
+
+    public Authority(AuthorityEnum authority, User user) {
+        this.authority = authority;
+        this.user = user;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public AuthorityEnum getAuthority() {
+        return authority;
+    }
+
+    public void getAuthority(AuthorityEnum authority) {
+        this.authority = authority;
+    }
+
+    public void setAuthority(AuthorityEnum authority) {
+        this.authority = authority;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+}

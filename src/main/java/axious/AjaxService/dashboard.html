@@ -1,0 +1,42 @@
+<div class="dashboard-container">
+    <header>
+        <button onclick="window.location.href='assignment-view.html'">Submit New Assignment</button>
+        <h2>Learner Dashboard</h2>
+        <button onclick="logout()">Logout</button>
+    </header>
+    <p>Welcome Learner...</p>
+
+    <div class="lane">
+        <h3>Needs Rework</h3>
+        <div id="lane-needs-rework"></div>
+    </div>
+    <div class="lane">
+        <h3>Complete</h3>
+        <div id="lane-complete"></div>
+    </div>
+    <div class="lane">
+        <h3>In Review</h3>
+        <div id="lane-in-review"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+    const api = axios.create({ baseURL: 'http://localhost:8080/api' });
+    api.interceptors.request.use(config => {
+        config.headers.Authorization = 'Basic ' + localStorage.getItem('token');
+        return config;
+    });
+
+    async function loadData() {
+        const res = await api.get('/assignments');
+        const data = res.data;
+        // Logic to filter assignments into correct IDs based on status
+        document.getElementById('lane-in-review').innerHTML = renderCards(data.filter(a => a.status === 'In Review'));
+        // ... repeat for other statuses
+    }
+    function renderCards(list) {
+        return list.map(a => `<div class="assignment-card">Assignment #${a.number}</div>`).join('');
+    }
+    loadData();
+</script>

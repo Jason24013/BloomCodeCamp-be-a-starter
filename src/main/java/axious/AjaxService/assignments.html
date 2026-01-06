@@ -1,0 +1,46 @@
+<div class="card" style="max-width: 600px;">
+    <h2>My Assignments</h2>
+    <div id="assignmentList">Loading...</div>
+    
+    <hr>
+    <h3>Submit New Assignment</h3>
+    <input type="number" id="num" placeholder="Assignment Number">
+    <input type="text" id="url" placeholder="GitHub URL">
+    <input type="text" id="branch" placeholder="Branch (e.g. main)">
+    <button onclick="submitAssignment()">Submit to Reviewer</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+const api = axios.create({ baseURL: 'http://localhost:8080/api' });
+
+// Add Authorization header to every request automatically
+api.interceptors.request.use(config => {
+    config.headers.Authorization = 'Basic ' + localStorage.getItem('token');
+    return config;
+});
+
+async function loadAssignments() {
+    const res = await api.get('/assignments');
+    const list = document.getElementById('assignmentList');
+    list.innerHTML = res.data.map(a => `
+        <div class="assignment-item">
+            <span>Assignment #${a.number}</span>
+            <span class="status">${a.status}</span>
+        </div>
+    `).join('');
+}
+
+async function submitAssignment() {
+    const data = {
+        number: document.getElementById('num').value,
+        githubUrl: document.getElementById('url').value,
+        branch: document.getElementById('branch').value,
+        status: "Submitted"
+    };
+    await api.post('/assignments', data);
+    loadAssignments(); // Refresh list
+}
+
+loadAssignments();
+</script>

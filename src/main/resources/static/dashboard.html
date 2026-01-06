@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reviewer Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; margin:0; padding:0;}
+        .dashboard-container { max-width: 1200px; margin:auto; padding:20px; }
+        header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;}
+        .lane { margin-bottom:30px;}
+        .assignment-card { background:white; padding:15px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); margin-bottom:10px;}
+        .assignment-card button { padding:6px 12px; background-color:#3498db; color:white; border:none; border-radius:5px; cursor:pointer;}
+        header button { padding:8px 16px; background-color:#e74c3c; color:white; border:none; border-radius:5px; cursor:pointer;}
+        .empty-msg { color:#888; font-style:italic; padding:10px 0;}
+        .submit-form { margin-bottom:20px; background:white; padding:15px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+        .submit-form input { padding:8px; margin-right:10px;}
+        .submit-form button { padding:6px 12px; }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <header>
+        <h2>Reviewer Dashboard</h2>
+        <button onclick="logout()">Logout</button>
+    </header>
+
+    <div class="submit-form">
+        <input type="text" id="newTitle" placeholder="Assignment Title">
+        <input type="text" id="newGithub" placeholder="GitHub URL">
+        <input type="text" id="newBranch" placeholder="Branch (default main)">
+        <select id="newStatus">
+            <option value="IN_REVIEW">In Review</option>
+            <option value="NEEDS_SUBMISSION">Needs Submission</option>
+            <option value="COMPLETE">Completed</option>
+        </select>
+        <input type="text" id="newUser" placeholder="Submitted by">
+        <button onclick="submitAssignment()">Submit Assignment</button>
+    </div>
+
+    <div class="lane">
+        <h3>In Review</h3>
+        <div id="lane-in-review"></div>
+    </div>
+
+    <div class="lane">
+        <h3>Needs Submission / Resubmitted</h3>
+        <div id="lane-needs-rework"></div>
+    </div>
+
+    <div class="lane">
+        <h3>Completed</h3>
+        <div id="lane-complete"></div>
+    </div>
+</div>
+
+<script>
+let assignments = [
+    { id: 1, title: "JS Basics", number: 1, status: "IN_REVIEW", githubUrl: "https://github.com/user/js-basics", branch: "main", user: "Alice" },
+    { id: 2, title: "HTML/CSS Styling", number: 2, status: "NEEDS_SUBMISSION", githubUrl: "", branch: "main", user: "Bob" },
+    { id: 3, title: "React Intro", number: 3, status: "COMPLETE", githubUrl: "https://github.com/user/react-intro", branch: "main", user: "Charlie" }
+];
+
+function renderLane(laneId, list) {
+    const container = document.getElementById(laneId);
+    if (!list || list.length === 0) {
+        container.innerHTML = '<div class="empty-msg">No assignments here</div>';
+        return;
+    }
+
+    container.innerHTML = list.map(a => `
+        <div class="assignment-card">
+            <div style="font-weight:bold; margin-bottom:5px;">${a.title}</div>
+            <div style="font-size:0.85rem; color:#555; margin-bottom:5px;">Submitted by: ${a.user || 'Unknown'}</div>
+            <div style="font-size:0.8rem; color:#666; margin-bottom:5px;">Assignment #${a.number}</div>
+            <div style="margin-bottom:5px; font-size:0.85rem; color:#555;">GitHub: ${a.githubUrl || 'Not submitted'}</div>
+            <div style="margin-bottom:10px; font-size:0.85rem; color:#555;">Branch: ${a.branch || 'main'}</div>
+            <button onclick="viewAssignment(${a.id})">View / Edit</button>
+        </div>
+    `).join('');
+}
+
+function initDashboard() {
+    renderLane('lane-in-review', assignments.filter(a => a.status === 'IN_REVIEW'));
+    renderLane('lane-needs-rework', assignments.filter(a => a.status === 'NEEDS_SUBMISSION'));
+    renderLane('lane-complete', assignments.filter(a => a.status === 'COMPLETE'));
+}
+
+function submitAssignment() {
+    const title = document.getElementById('newTitle').value;
+    const githubUrl = document.getElementById('newGithub').value;
+    const branch = document.getElementById('newBranch').value || 'main';
+    const status = document.getElementById('newStatus').value;
+    const user = document.getElementById('newUser').value || 'Unknown';
+    const number = assignments.length + 1;
+
+    if (!title) return alert("Title is required");
+
+    assignments.push({ id: number, title, number, status, githubUrl, branch, user });
+
+    // Clear inputs
+    document.getElementById('newTitle').value = '';
+    document.getElementById('newGithub').value = '';
+    document.getElementById('newBranch').value = '';
+    document.getElementById('newUser').value = '';
+
+    initDashboard(); // Re-render
+}
+
+function viewAssignment(id) {
+    const a = assignments.find(x => x.id === id);
+    if (!a) return alert("Assignment not found");
+
+    alert(`Title: ${a.title}\nSubmitted by: ${a.user}\nAssignment #: ${a.number}\nGitHub: ${a.githubUrl || 'Not submitted'}\nBranch: ${a.branch || 'main'}\nStatus: ${a.status}`);
+}
+
+function logout() {
+    localStorage.removeItem('jwt');
+    window.location.href = 'login.html';
+}
+
+window.onload = initDashboard;
+</script>
+</body>
+</html>

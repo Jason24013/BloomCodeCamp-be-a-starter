@@ -1,0 +1,28 @@
+/* styles.css */
+body { font-family: sans-serif; background-color: #f0f2f5; padding: 20px; }
+.dashboard-container { max-width: 1000px; margin: auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+
+/* The rounded containers from your sketches */
+.lane {
+    background: #ffffff;
+    border: 2px solid #333;
+    border-radius: 50px; /* Gives that lozenge shape from your drawings */
+    padding: 20px 40px;
+    margin-bottom: 30px;
+    min-height: 120px;
+}
+.lane h3 { margin-top: -35px; background: #f0f2f5; width: fit-content; padding: 0 10px; }
+
+/* Assignment Card style */
+.assignment-card {
+    display: inline-block;
+    width: 80px;
+    height: 100px;
+    border: 1px solid #000;
+    margin: 10px;
+    padding: 5px;
+    background: white;
+    font-size: 0.8rem;
+    vertical-align: top;
+}

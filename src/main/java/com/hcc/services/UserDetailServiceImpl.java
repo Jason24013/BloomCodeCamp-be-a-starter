@@ -1,32 +1,39 @@
 package com.hcc.services;
 
-// import com.hcc.entities.User;
-// import com.hcc.repositories.UserRepository;
-// import com.hcc.utils.CustomPasswordEncoder;
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.security.core.userdetails.UserDetails;
-// import org.springframework.security.core.userdetails.UserDetailsService;
-// import org.springframework.security.core.userdetails.UsernameNotFoundException;
-//import org.springframework.security.crypto.password.PasswordEncoder;
+import com.hcc.entities.User;
+import com.hcc.repositories.UserRepository;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.util.List;
+import java.util.stream.Collectors;
 
+@Service
+public class UserDetailServiceImpl implements UserDetailsService {
 
-// uncomment this class once you have created all of the needed parts
-//@Service
-//public class UserDetailServiceImpl implements UserDetailsService {
-//    @Autowired
-//    CustomPasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
 
-//    @Autowired
-    // UserRepository userRepo;
+    public UserDetailServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
- //   @Override
-//    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-      //  Optional<User> userOpt = userRepo.findByUsername(username);
-//        user.setUsername(username);
-//        user.setPassword(passwordEncoder.getPasswordEncoder().encode("asdfasdf"));
-      //  return userOpt.orElseThrow(() -> new UsernameNotFoundException("Invalid Credentials"));
-//    }
-//}
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+
+        List<GrantedAuthority> authorities = user.getAuthorities().stream()
+                .map(auth -> new SimpleGrantedAuthority(auth.getAuthority().name()))
+                .collect(Collectors.toList());
+
+        return new org.springframework.security.core.userdetails.User(
+                user.getUsername(),
+                user.getPassword(),
+                authorities
+        );
+    }
+}

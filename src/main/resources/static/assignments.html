@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assignment Page (Mock)</title>
+    <style>
+        body { font-family:'Segoe UI', sans-serif; background:#f4f7f6; padding:20px; }
+        .container { max-width:600px; margin:auto; background:white; padding:20px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+        input { width:100%; padding:10px; margin:10px 0; border:1px solid #ddd; border-radius:5px; }
+        button { padding:10px 20px; background:#3498db; color:white; border:none; border-radius:5px; cursor:pointer; }
+        #submissionResult { margin-top:20px; color:green; font-weight:bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 id="titleDisplay"></h1>
+    <p id="numberDisplay"></p>
+
+    <label>GitHub URL</label>
+    <input type="text" id="githubUrl">
+
+    <label>Branch</label>
+    <input type="text" id="branch">
+
+    <form id="submitForm">
+        <button type="submit">Submit</button>
+    </form>
+
+    <div id="submissionResult" style="display:none;">
+        Submitted! GitHub: <span id="displayGithub"></span>
+    </div>
+</div>
+
+<script>
+const mockAssignments = [
+    { id: 1, title: "JS Basics", number: 1, githubUrl: "", branch: "main" },
+    { id: 2, title: "HTML/CSS Styling", number: 2, githubUrl: "", branch: "main" }
+];
+
+const params = new URLSearchParams(window.location.search);
+const assignmentId = parseInt(params.get('id')) || 1;
+
+const assignment = mockAssignments.find(a => a.id === assignmentId) || mockAssignments[0];
+
+document.getElementById('titleDisplay').innerText = assignment.title;
+document.getElementById('numberDisplay').innerText = `Assignment #${assignment.number}`;
+document.getElementById('githubUrl').value = assignment.githubUrl;
+document.getElementById('branch').value = assignment.branch;
+
+document.getElementById('submitForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const githubUrl = document.getElementById('githubUrl').value;
+    const branch = document.getElementById('branch').value;
+
+    assignment.githubUrl = githubUrl;
+    assignment.branch = branch;
+
+    document.getElementById('submitForm').style.display = 'none';
+    document.getElementById('submissionResult').style.display = 'block';
+    document.getElementById('displayGithub').innerText = githubUrl;
+});
+</script>
+</body>
+</html>

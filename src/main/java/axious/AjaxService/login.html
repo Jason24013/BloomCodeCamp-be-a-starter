@@ -1,0 +1,22 @@
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="AjaxService.js"></script> 
+<script>
+    async function handleLogin() {
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+        
+        try {
+            // Using the logic you wrote in AjaxService
+            const data = await AjaxService.login(u, p);
+            
+            // Role Redirect based on your sketches
+            if (u === 'jason' || u === 'admin') {
+                window.location.href = 'reviewer-dashboard.html';
+            } else {
+                window.location.href = 'dashboard.html';
+            }
+        } catch (err) {
+            alert("Login Failed!");
+        }
+    }
+</script>
